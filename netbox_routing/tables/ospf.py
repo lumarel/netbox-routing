@@ -1,7 +1,7 @@
 import django_tables2 as tables
 from django.utils.translation import gettext_lazy as _
 
-from netbox.tables import NetBoxTable
+from netbox.tables import NetBoxTable, columns
 from netbox_routing.models import OSPFArea, OSPFInstance, OSPFInterface
 
 __all__ = (
@@ -14,6 +14,10 @@ __all__ = (
 class OSPFInstanceTable(NetBoxTable):
     device = tables.Column(verbose_name=_('Device'), linkify=True)
     vrf = tables.Column(verbose_name=_('VRF'), linkify=True)
+
+    tags = columns.TagColumn(
+        url_name='plugins:netbox_routing:ospfinstance_list'
+    )
 
     class Meta(NetBoxTable.Meta):
         model = OSPFInstance
@@ -42,6 +46,7 @@ class OSPFInstanceTable(NetBoxTable):
             'max_metric_router_lsa',
             'max_metric_on_startup',
             'passive_interface_default',
+            'tags',
         )
         default_columns = (
             'pk',
@@ -56,9 +61,13 @@ class OSPFInstanceTable(NetBoxTable):
 class OSPFAreaTable(NetBoxTable):
     area_id = tables.Column(verbose_name=_('Area ID'), linkify=True)
 
+    tags = columns.TagColumn(
+        url_name='plugins:netbox_routing:ospfarea_list'
+    )
+
     class Meta(NetBoxTable.Meta):
         model = OSPFArea
-        fields = ('pk', 'id', 'area_id', 'area_type')
+        fields = ('pk', 'id', 'area_id', 'area_type', 'tags')
         default_columns = ('pk', 'id', 'area_id', 'area_type')
 
 
@@ -71,6 +80,7 @@ class OSPFInterfaceTable(NetBoxTable):
     )
     area = tables.Column(verbose_name=_('Area'), linkify=True)
     interface = tables.Column(verbose_name=_('Interface'), linkify=True)
+    tags = columns.TagColumn(url_name='plugins:netbox_routing:ospfinterface_list')
 
     class Meta(NetBoxTable.Meta):
         model = OSPFInterface
@@ -88,5 +98,6 @@ class OSPFInterfaceTable(NetBoxTable):
             'bfd',
             'authentication',
             'passphrase',
+            'tags',
         )
         default_columns = ('pk', 'id', 'instance', 'area', 'interface', 'passive')
